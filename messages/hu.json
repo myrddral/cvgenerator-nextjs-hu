@@ -27,7 +27,8 @@
     "newCv": "Új önéletrajz",
     "empty": "Még nincs mentett önéletrajzod.",
     "untitled": "Névtelen önéletrajz",
-    "continue": "Folytatás",
+    "edit": "Szerkesztés",
+    "delete": "Törlés",
     "updatedAt": "Utoljára szerkesztve: {date}"
   },
   "Auth": {

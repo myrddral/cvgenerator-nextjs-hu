@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardSubtitle } from "@/compon
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import Image from "next/image"
 import type { Id } from "@/convex/_generated/dataModel"
+import { Pencil, Trash2 } from "lucide-react"
 
 export default function CvsPage() {
   const t = useTranslations("CvsPage")
@@ -50,12 +51,17 @@ export default function CvsPage() {
             </CardHeader>
             <CardContent className="flex justify-end gap-2 p-0 pt-4">
               <ConfirmDialog type="delete" onConfirmAction={() => void removeCv({ cvId: cv._id as Id<"cvs"> })}>
-                <Button variant="destructive" size="sm">
-                  Delete
+                <Button variant="destructive" size="icon" aria-label={t("delete")} title={t("delete")}>
+                  <Trash2 className="h-[1.2rem] w-[1.2rem]" />
                 </Button>
               </ConfirmDialog>
-              <Button size="sm" onClick={() => router.push(withCvParam("/create/personal", cv._id))}>
-                {t("continue")}
+              <Button
+                size="icon"
+                aria-label={t("edit")}
+                title={t("edit")}
+                onClick={() => router.push(withCvParam("/create/personal", cv._id))}
+              >
+                <Pencil className="h-[1.2rem] w-[1.2rem]" />
               </Button>
             </CardContent>
           </Card>
