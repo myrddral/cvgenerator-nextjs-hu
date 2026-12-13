@@ -29,6 +29,8 @@
     "untitled": "Untitled resume",
     "edit": "Edit",
     "delete": "Delete",
+    "generatePdf": "Generate PDF",
+    "generatePdfDisabled": "Finish all sections to generate a PDF",
     "updatedAt": "Last edited {date}"
   },
   "Auth": {

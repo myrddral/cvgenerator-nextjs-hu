@@ -29,6 +29,8 @@
     "untitled": "Névtelen önéletrajz",
     "edit": "Szerkesztés",
     "delete": "Törlés",
+    "generatePdf": "PDF generálása",
+    "generatePdfDisabled": "Fejezd be az összes szakaszt a PDF generálásához",
     "updatedAt": "Utoljára szerkesztve: {date}"
   },
   "Auth": {

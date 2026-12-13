@@ -9,7 +9,12 @@ import { Card, CardContent, CardHeader, CardTitle, CardSubtitle } from "@/compon
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import Image from "next/image"
 import type { Id } from "@/convex/_generated/dataModel"
-import { Pencil, Trash2 } from "lucide-react"
+import { FileText, Pencil, Trash2 } from "lucide-react"
+import { routeParams } from "@/form-generator/generator-sections"
+
+function isCvComplete(completedSections: string[]): boolean {
+  return routeParams.every((section) => completedSections.includes(section))
+}
 
 export default function CvsPage() {
   const t = useTranslations("CvsPage")
@@ -62,6 +67,16 @@ export default function CvsPage() {
                 onClick={() => router.push(withCvParam("/create/personal", cv._id))}
               >
                 <Pencil className="h-[1.2rem] w-[1.2rem]" />
+              </Button>
+              <Button
+                size="icon"
+                variant="secondary"
+                disabled={!isCvComplete(cv.completedSections)}
+                aria-label={t("generatePdf")}
+                title={isCvComplete(cv.completedSections) ? t("generatePdf") : t("generatePdfDisabled")}
+                onClick={() => router.push(withCvParam("/show", cv._id))}
+              >
+                <FileText className="h-[1.2rem] w-[1.2rem]" />
               </Button>
             </CardContent>
           </Card>
