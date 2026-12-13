@@ -27,7 +27,8 @@
     "newCv": "New resume",
     "empty": "You haven't saved any resumes yet.",
     "untitled": "Untitled resume",
-    "continue": "Continue",
+    "edit": "Edit",
+    "delete": "Delete",
     "updatedAt": "Last edited {date}"
   },
   "Auth": {
