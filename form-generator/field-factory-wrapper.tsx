@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
 import { CalendarIcon } from "@radix-ui/react-icons"
 import { format } from "date-fns"
-import { enUS, hu } from "date-fns/locale"
+import { enUS, hu } from "@daypicker/react/locale"
 import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
 import { useFormContext, useWatch } from "react-hook-form"
@@ -111,17 +111,17 @@ export default function FieldFactoryWrapper({
             <PopoverContent className="w-auto p-0" align="start">
               <Calendar
                 mode="single"
-                captionLayout="dropdown-buttons"
+                captionLayout="dropdown"
                 selected={field.value}
                 onSelect={field.onChange}
-                fromDate={MIN_PICKABLE_DATE}
-                toDate={new Date()}
+                startMonth={MIN_PICKABLE_DATE}
+                endMonth={new Date()}
                 disabled={(date) => isDateDisabled(date, fieldKey, pairedDate)}
                 onDayClick={() =>
                   setIsCalendarOpen((prev) => ({ ...prev, [fieldKey]: !(prev[fieldKey] || false) }))
                 }
                 locale={dateLocales[locale]}
-                initialFocus
+                autoFocus
                 fixedWeeks
               />
             </PopoverContent>
