@@ -3,6 +3,7 @@ import type { CvDataState } from "@/lib/stores/cv-data-store.types"
 
 import { Button } from "@/components/ui/button"
 import Loader from "@/components/ui/loader"
+import { CvSyncBoundary } from "@/components/cv-sync-boundary"
 import { useCvDataStore, useCvDataStoreApi } from "@/providers/cv-data-store-provider"
 import dynamic from "next/dynamic"
 import { type ComponentType, type ReactElement, type ReactNode, useEffect, useState } from "react"
@@ -69,6 +70,14 @@ const DownloadButton = ({ Document, cvData, fileName, locale }: DownloadButtonPr
 }
 
 export default function ShowPdfPage({ params }: { params: Promise<{ locale: "hu" | "en" }> }) {
+  return (
+    <CvSyncBoundary>
+      <ShowPdfContent params={params} />
+    </CvSyncBoundary>
+  )
+}
+
+function ShowPdfContent({ params }: { params: Promise<{ locale: "hu" | "en" }> }) {
   const t = useTranslations("ShowPage")
   const cvData = useCvDataStore((state) => state)
   const cvDataStoreApi = useCvDataStoreApi()
