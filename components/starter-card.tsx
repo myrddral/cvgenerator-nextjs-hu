@@ -14,7 +14,7 @@ export default async function StarterCard() {
         <>
           <Logo className="w-56" />
           <h3 className="mt-2 font-semibold">{t("title")}</h3>
-          <Link href="/create">
+          <Link href="/cvs">
             <Button size="lg" variant="navNext" className="group relative mb-1 mt-12">
               {t("start")}
             </Button>
