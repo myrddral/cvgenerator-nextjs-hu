@@ -108,7 +108,7 @@ export const Template001 = ({ cvData, locale }: { cvData: CvDataState; locale: "
               if (!exp.jobTitle || !exp.employer || !exp.startDate || !exp.endDate || !exp.location)
                 return null
               return (
-                <View key={index} style={{ marginBottom: index === experience.length - 1 ? 0 : 8 }}>
+                <View key={index} style={{ marginBottom: index === experience.length - 1 ? 0 : 16 }}>
                   <Row gap={4}>
                     <Text
                       style={{
@@ -141,7 +141,7 @@ export const Template001 = ({ cvData, locale }: { cvData: CvDataState; locale: "
               if (!edu.specialization || !edu.institution || !edu.startDate || !edu.endDate || !edu.location)
                 return null
               return (
-                <View key={index} style={{ marginBottom: index === experience.length - 1 ? 0 : 2 }}>
+                <View key={index} style={{ marginBottom: index === education.length - 1 ? 0 : 2 }}>
                   <Row gap={4}>
                     <Text
                       style={{
