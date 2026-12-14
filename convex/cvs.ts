@@ -96,15 +96,17 @@ export const get = query({
   },
 })
 
-async function patchSection<K extends keyof Pick<
-  Doc<"cvs">,
-  "personal" | "links" | "skills" | "interests" | "experience" | "education" | "languages"
->>(ctx: MutationCtx, cvId: Id<"cvs">, section: K, data: Doc<"cvs">[K]) {
+async function patchSection<
+  K extends keyof Pick<
+    Doc<"cvs">,
+    "personal" | "links" | "skills" | "interests" | "experience" | "education" | "languages"
+  >,
+>(ctx: MutationCtx, cvId: Id<"cvs">, section: K, data: Doc<"cvs">[K]) {
   const cv = await requireOwnedCv(ctx, cvId)
   const completedSections = cv.completedSections.includes(section)
     ? cv.completedSections
     : [...cv.completedSections, section]
-  await ctx.db.patch(cvId, { [section]: data, completedSections, updatedAt: Date.now() } as Partial<
+  await ctx.db.patch("cvs", cvId, { [section]: data, completedSections, updatedAt: Date.now() } as Partial<
     Doc<"cvs">
   >)
   return null
@@ -160,7 +162,7 @@ export const remove = mutation({
     if (cv.pictureId) {
       await ctx.storage.delete(cv.pictureId)
     }
-    await ctx.db.delete(args.cvId)
+    await ctx.db.delete("cvs", args.cvId)
     return null
   },
 })
@@ -185,7 +187,7 @@ export const setPicture = mutation({
     if (cv.pictureId && cv.pictureId !== args.storageId) {
       await ctx.storage.delete(cv.pictureId)
     }
-    await ctx.db.patch(args.cvId, { pictureId: args.storageId, updatedAt: Date.now() })
+    await ctx.db.patch("cvs", args.cvId, { pictureId: args.storageId, updatedAt: Date.now() })
     return { pictureUrl: await ctx.storage.getUrl(args.storageId) }
   },
 })

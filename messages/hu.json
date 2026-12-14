@@ -39,16 +39,20 @@
     "emailLabel": "Email cím",
     "emailPlaceholder": "email@domain.hu",
     "passwordLabel": "Jelszó",
-    "passwordPlaceholder": "Legalább 8 karakter",
+    "passwordPlaceholder": "Legalább {min} karakter",
     "signInSubmit": "Bejelentkezés",
     "signUpSubmit": "Regisztráció",
     "toggleToSignUp": "Nincs még fiókod? Regisztrálj",
     "toggleToSignIn": "Már van fiókod? Jelentkezz be",
     "invalidCredentials": "Érvénytelen email cím vagy jelszó",
+    "emailTaken": "Ezzel az email címmel már létezik fiók",
+    "passwordTooCommon": "Ez a jelszó túl gyakori, kérlek válassz másikat",
+    "rateLimited": "Túl sok próbálkozás. Próbáld újra {seconds} másodperc múlva",
+    "genericError": "Hiba történt. Kérlek próbáld újra",
     "validation": {
       "emailRequired": "Email cím kitöltése kötelező",
       "emailInvalid": "Érvénytelen email cím",
-      "passwordTooShort": "A jelszónak legalább 8 karakternek kell lennie"
+      "passwordTooShort": "A jelszónak legalább {min} karakternek kell lennie"
     }
   },
   "HomePage": {

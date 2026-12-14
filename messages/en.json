@@ -39,16 +39,20 @@
     "emailLabel": "Email address",
     "emailPlaceholder": "email@domain.com",
     "passwordLabel": "Password",
-    "passwordPlaceholder": "At least 8 characters",
+    "passwordPlaceholder": "At least {min} characters",
     "signInSubmit": "Sign in",
     "signUpSubmit": "Sign up",
     "toggleToSignUp": "Don't have an account? Sign up",
     "toggleToSignIn": "Already have an account? Sign in",
     "invalidCredentials": "Invalid email or password",
+    "emailTaken": "An account with this email already exists",
+    "passwordTooCommon": "This password is too common, please choose another one",
+    "rateLimited": "Too many attempts. Try again in {seconds} seconds",
+    "genericError": "Something went wrong. Please try again",
     "validation": {
       "emailRequired": "Email address is required",
       "emailInvalid": "Invalid email address",
-      "passwordTooShort": "Password must be at least 8 characters"
+      "passwordTooShort": "Password must be at least {min} characters"
     }
   },
   "HomePage": {
