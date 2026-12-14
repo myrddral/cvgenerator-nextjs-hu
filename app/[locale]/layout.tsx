@@ -8,9 +8,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server"
 import { notFound } from "next/navigation"
 import Footer from "@/components/footer"
 import Navbar from "@/components/navbar"
-import { ConvexAuthNextjsServerProvider } from "@convex-dev/auth/nextjs/server"
+import { ConvexAuthNextjsServerProvider } from "@/lib/convex-auth"
 import { ThemeProvider } from "@/providers/theme-provider"
-import { ConvexClientProvider } from "@/providers/convex-client-provider"
 import { CvDataStoreProvider } from "@/providers/cv-data-store-provider"
 import { Toaster } from "@/components/ui/toaster"
 import { siteConfig } from "@/config/site"
@@ -88,37 +87,35 @@ export default async function RootLayout({
   setRequestLocale(locale)
 
   return (
-    <ConvexAuthNextjsServerProvider>
-      <html lang={locale} suppressHydrationWarning>
-        <body
-          className={cn(
-            "flex min-h-[100dvh] flex-col bg-background font-sans text-foreground antialiased",
-            fontSans.variable
-          )}
-        >
-          <ConvexClientProvider>
-            <NextIntlClientProvider>
-              <ThemeProvider
-                attribute="class"
-                defaultTheme="dark"
-                storageKey="theme"
-                // enableSystem
-                disableTransitionOnChange
-              >
-                <CvDataStoreProvider>
-                  <Navbar />
-                  <MainContainer>{children}</MainContainer>
-                  <Footer />
-                  <Toaster />
-                </CvDataStoreProvider>
-              </ThemeProvider>
-            </NextIntlClientProvider>
-          </ConvexClientProvider>
-          {/* <SpeedInsights /> */}
-          {/* <Analytics /> */}
-          <GridBackground />
-        </body>
-      </html>
-    </ConvexAuthNextjsServerProvider>
+    <html lang={locale} suppressHydrationWarning>
+      <body
+        className={cn(
+          "flex min-h-[100dvh] flex-col bg-background font-sans text-foreground antialiased",
+          fontSans.variable
+        )}
+      >
+        <ConvexAuthNextjsServerProvider>
+          <NextIntlClientProvider>
+            <ThemeProvider
+              attribute="class"
+              defaultTheme="dark"
+              storageKey="theme"
+              // enableSystem
+              disableTransitionOnChange
+            >
+              <CvDataStoreProvider>
+                <Navbar />
+                <MainContainer>{children}</MainContainer>
+                <Footer />
+                <Toaster />
+              </CvDataStoreProvider>
+            </ThemeProvider>
+          </NextIntlClientProvider>
+        </ConvexAuthNextjsServerProvider>
+        {/* <SpeedInsights /> */}
+        {/* <Analytics /> */}
+        <GridBackground />
+      </body>
+    </html>
   )
 }

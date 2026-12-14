@@ -1,23 +1,40 @@
 /// <reference types="vite/client" />
 import { convexTest } from "convex-test"
+import { registerCore, sessionIdentity } from "@convex-dev/auth/test"
+import { registerPassword } from "@convex-dev/auth/components/password/test"
+import { registerUsername } from "@convex-dev/auth/components/username/test"
 import { expect, test } from "vitest"
 import { api } from "./_generated/api"
 import schema from "./schema"
 
 const modules = import.meta.glob("./**/*.ts")
 
-async function signedInUser(t: ReturnType<typeof convexTest>) {
-  const userId = await t.run((ctx) => ctx.db.insert("users", {}))
-  return { userId, asUser: t.withIdentity({ subject: userId }) }
+function setup() {
+  const t = convexTest(schema, modules)
+  registerCore(t)
+  registerPassword(t)
+  registerUsername(t)
+  return t
+}
+
+let userCount = 0
+
+async function signedInUser(t: ReturnType<typeof setup>) {
+  const result = await t.mutation(api.auth.signUpWithUsernamePassword, {
+    username: `user${++userCount}@example.com`,
+    password: "correct horse battery staple",
+  })
+  if (result.status !== "complete") throw new Error(`sign-up failed: ${JSON.stringify(result)}`)
+  return { asUser: t.withIdentity(sessionIdentity(result.tokens)) }
 }
 
 test("create requires auth", async () => {
-  const t = convexTest(schema, modules)
+  const t = setup()
   await expect(t.mutation(api.cvs.create, {})).rejects.toThrow()
 })
 
 test("create + list roundtrip for the owning user only", async () => {
-  const t = convexTest(schema, modules)
+  const t = setup()
   const { asUser: asOwner } = await signedInUser(t)
   const { asUser: asOther } = await signedInUser(t)
 
@@ -31,7 +48,7 @@ test("create + list roundtrip for the owning user only", async () => {
 })
 
 test("get returns the full doc for the owner and null pictureUrl by default", async () => {
-  const t = convexTest(schema, modules)
+  const t = setup()
   const { asUser } = await signedInUser(t)
   const cvId = await asUser.mutation(api.cvs.create, { title: "My Resume" })
 
@@ -40,7 +57,7 @@ test("get returns the full doc for the owner and null pictureUrl by default", as
 })
 
 test("get throws for a non-owner", async () => {
-  const t = convexTest(schema, modules)
+  const t = setup()
   const { asUser: asOwner } = await signedInUser(t)
   const { asUser: asOther } = await signedInUser(t)
   const cvId = await asOwner.mutation(api.cvs.create, { title: "My Resume" })
@@ -49,7 +66,7 @@ test("get throws for a non-owner", async () => {
 })
 
 test("setPersonal patches the section and marks it completed", async () => {
-  const t = convexTest(schema, modules)
+  const t = setup()
   const { asUser } = await signedInUser(t)
   const cvId = await asUser.mutation(api.cvs.create, {})
 
@@ -70,15 +87,13 @@ test("setPersonal patches the section and marks it completed", async () => {
 })
 
 test("setExperience overwrites the whole array", async () => {
-  const t = convexTest(schema, modules)
+  const t = setup()
   const { asUser } = await signedInUser(t)
   const cvId = await asUser.mutation(api.cvs.create, {})
 
   await asUser.mutation(api.cvs.setExperience, {
     cvId,
-    data: [
-      { jobTitle: "Engineer", employer: "Acme", description: "Built things", location: "Remote" },
-    ],
+    data: [{ jobTitle: "Engineer", employer: "Acme", description: "Built things", location: "Remote" }],
   })
   await asUser.mutation(api.cvs.setExperience, { cvId, data: [] })
 
@@ -87,7 +102,7 @@ test("setExperience overwrites the whole array", async () => {
 })
 
 test("section mutations reject a non-owner", async () => {
-  const t = convexTest(schema, modules)
+  const t = setup()
   const { asUser: asOwner } = await signedInUser(t)
   const { asUser: asOther } = await signedInUser(t)
   const cvId = await asOwner.mutation(api.cvs.create, {})
@@ -98,7 +113,7 @@ test("section mutations reject a non-owner", async () => {
 })
 
 test("remove deletes the cv", async () => {
-  const t = convexTest(schema, modules)
+  const t = setup()
   const { asUser } = await signedInUser(t)
   const cvId = await asUser.mutation(api.cvs.create, {})
 
@@ -108,7 +123,7 @@ test("remove deletes the cv", async () => {
 })
 
 test("setPicture stores the file id and resolves a url", async () => {
-  const t = convexTest(schema, modules)
+  const t = setup()
   const { asUser } = await signedInUser(t)
   const cvId = await asUser.mutation(api.cvs.create, {})
 
@@ -127,7 +142,7 @@ test("setPicture stores the file id and resolves a url", async () => {
 })
 
 test("setPicture deletes the previous file when replaced", async () => {
-  const t = convexTest(schema, modules)
+  const t = setup()
   const { asUser } = await signedInUser(t)
   const cvId = await asUser.mutation(api.cvs.create, {})
 

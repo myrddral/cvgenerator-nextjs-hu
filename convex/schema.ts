@@ -1,5 +1,4 @@
 import { defineSchema, defineTable } from "convex/server"
-import { authTables } from "@convex-dev/auth/server"
 import { v } from "convex/values"
 import {
   personalValidator,
@@ -12,7 +11,7 @@ import {
 } from "./cvValidators"
 
 export default defineSchema({
-  ...authTables,
+  users: defineTable({}),
   cvs: defineTable({
     userId: v.id("users"),
     title: v.string(),
