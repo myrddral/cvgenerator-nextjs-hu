@@ -17,7 +17,12 @@ import FormGenerator from "@/form-generator/form-generator"
 import type { getSectionSchemas } from "@/form-generator/validation-schemas"
 import { useFormNavigation } from "@/hooks/use-form-navigation"
 import { useCvId } from "@/hooks/use-cv-id"
-import { getSectionMutationRef, serializePersonal, serializeExperienceList, serializeEducationList } from "@/lib/cv-sync"
+import {
+  getSectionMutationRef,
+  serializePersonal,
+  serializeExperienceList,
+  serializeEducationList,
+} from "@/lib/cv-sync"
 import { defaultInitState } from "@/lib/stores/cv-data-initstate"
 import { useMutation } from "convex/react"
 import { PlusIcon } from "@radix-ui/react-icons"

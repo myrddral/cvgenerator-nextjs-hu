@@ -3,7 +3,13 @@ import userEvent from "@testing-library/user-event"
 import { render, screen } from "../../../test-utils"
 
 const list = [
-  { _id: "cv1", title: "Frontend Resume", updatedAt: 1700000000000, completedSections: ["personal"], pictureUrl: null },
+  {
+    _id: "cv1",
+    title: "Frontend Resume",
+    updatedAt: 1700000000000,
+    completedSections: ["personal"],
+    pictureUrl: null,
+  },
 ]
 const createMutation = mock(() => Promise.resolve("cv2"))
 const removeMutation = mock(() => Promise.resolve(null))

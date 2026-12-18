@@ -51,11 +51,16 @@ export default function CvsPage() {
               </div>
               <div>
                 <CardTitle>{cv.title || t("untitled")}</CardTitle>
-                <CardSubtitle>{t("updatedAt", { date: new Date(cv.updatedAt).toLocaleDateString() })}</CardSubtitle>
+                <CardSubtitle>
+                  {t("updatedAt", { date: new Date(cv.updatedAt).toLocaleDateString() })}
+                </CardSubtitle>
               </div>
             </CardHeader>
             <CardContent className="flex justify-end gap-2 p-0 pt-4">
-              <ConfirmDialog type="delete" onConfirmAction={() => void removeCv({ cvId: cv._id as Id<"cvs"> })}>
+              <ConfirmDialog
+                type="delete"
+                onConfirmAction={() => void removeCv({ cvId: cv._id as Id<"cvs"> })}
+              >
                 <Button variant="destructive" size="icon" aria-label={t("delete")} title={t("delete")}>
                   <Trash2 className="h-[1.2rem] w-[1.2rem]" />
                 </Button>

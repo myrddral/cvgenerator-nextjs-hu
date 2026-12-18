@@ -150,7 +150,12 @@ const InputImageFile = forwardRef<HTMLInputElement, InputImageFileProps>(
           value={""}
           onChange={(e) => void handleChange(e)}
         />
-        <UploadCard src={pictureUrl} onClick={handleClick} isLoading={isLoading} alt={t("pictureUploadAlt")} />
+        <UploadCard
+          src={pictureUrl}
+          onClick={handleClick}
+          isLoading={isLoading}
+          alt={t("pictureUploadAlt")}
+        />
       </>
     )
   }

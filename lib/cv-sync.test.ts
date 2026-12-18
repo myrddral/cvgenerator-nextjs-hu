@@ -82,7 +82,14 @@ describe("serializeExperienceList / deserializeExperienceList", () => {
     const startDate = new Date("2015-01-01T00:00:00.000Z")
     const endDate = new Date("2019-01-01T00:00:00.000Z")
     const list = [
-      { jobTitle: "Engineer", employer: "Acme", description: "Built things", startDate, endDate, location: "Remote" },
+      {
+        jobTitle: "Engineer",
+        employer: "Acme",
+        description: "Built things",
+        startDate,
+        endDate,
+        location: "Remote",
+      },
     ]
 
     const serialized = serializeExperienceList(list)

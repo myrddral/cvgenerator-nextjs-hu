@@ -20,18 +20,13 @@ import { InputImageFile } from "./input-image-file"
 
 describe("InputImageFile", () => {
   test("uploads the file via Convex storage and reports the resolved url", async () => {
-    global.fetch = mock(() => Promise.resolve(new Response(JSON.stringify({ storageId: "storage123" })))) as unknown as typeof fetch
+    global.fetch = mock(() =>
+      Promise.resolve(new Response(JSON.stringify({ storageId: "storage123" })))
+    ) as unknown as typeof fetch
     const onChange = mock()
     const setError = mock()
 
-    render(
-      <InputImageFile
-        name="picture"
-        value=""
-        setError={setError}
-        onChange={onChange}
-      />
-    )
+    render(<InputImageFile name="picture" value="" setError={setError} onChange={onChange} />)
 
     const file = new File(["fake-bytes"], "photo.png", { type: "image/png" })
     const input = document.querySelector("input[type=file]") as HTMLInputElement
@@ -40,7 +35,9 @@ describe("InputImageFile", () => {
     expect(generateUploadUrl).toHaveBeenCalled()
     expect(setPicture).toHaveBeenCalledWith({ cvId: "abc123", storageId: "storage123" })
     expect(onChange).toHaveBeenCalledWith(
-      expect.objectContaining({ target: expect.objectContaining({ value: "https://files.example.com/pic.png" }) })
+      expect.objectContaining({
+        target: expect.objectContaining({ value: "https://files.example.com/pic.png" }),
+      })
     )
 
     global.fetch = originalFetch
@@ -51,14 +48,7 @@ describe("InputImageFile", () => {
     const onChange = mock()
     const setError = mock()
 
-    render(
-      <InputImageFile
-        name="picture"
-        value=""
-        setError={setError}
-        onChange={onChange}
-      />
-    )
+    render(<InputImageFile name="picture" value="" setError={setError} onChange={onChange} />)
 
     const file = new File(["fake-bytes"], "photo.png", { type: "image/png" })
     const input = document.querySelector("input[type=file]") as HTMLInputElement
