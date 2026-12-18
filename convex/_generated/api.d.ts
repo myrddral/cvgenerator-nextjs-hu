@@ -12,6 +12,7 @@ import type * as auth from "../auth.js";
 import type * as cvValidators from "../cvValidators.js";
 import type * as cvs from "../cvs.js";
 import type * as lib_cv from "../lib/cv.js";
+import type * as lib_imageLimits from "../lib/imageLimits.js";
 import type * as users from "../users.js";
 
 import type {
@@ -25,6 +26,7 @@ declare const fullApi: ApiFromModules<{
   cvValidators: typeof cvValidators;
   cvs: typeof cvs;
   "lib/cv": typeof lib_cv;
+  "lib/imageLimits": typeof lib_imageLimits;
   users: typeof users;
 }>;
 

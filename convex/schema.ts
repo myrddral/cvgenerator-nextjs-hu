@@ -25,5 +25,7 @@ export default defineSchema({
     interests: v.optional(interestsValidator),
     completedSections: v.array(v.string()),
     updatedAt: v.number(),
-  }).index("by_user", ["userId"]),
+  })
+    .index("by_user", ["userId"])
+    .index("by_picture", ["pictureId"]),
 })

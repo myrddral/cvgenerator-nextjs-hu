@@ -4,6 +4,7 @@ import { mutation, query } from "./_generated/server"
 import type { MutationCtx } from "./_generated/server"
 import type { Doc, Id } from "./_generated/dataModel"
 import { requireOwnedCv } from "./lib/cv"
+import { MAX_PICTURE_BYTES, isAcceptedPictureType } from "./lib/imageLimits"
 import {
   personalValidator,
   linksValidator,
@@ -179,15 +180,52 @@ export const generateUploadUrl = mutation({
   },
 })
 
+/**
+ * Attaches an uploaded file to a CV. A file belongs to the CV that references it, so a
+ * file already referenced by another CV is refused: claiming it would let the caller
+ * delete it later by replacing the picture or removing their CV. A file that fails the
+ * size/type check is deleted and reported in the return value instead of thrown, since
+ * a throw would roll the delete back and leave the file orphaned.
+ */
 export const setPicture = mutation({
   args: { cvId: v.id("cvs"), storageId: v.id("_storage") },
-  returns: v.object({ pictureUrl: v.union(v.string(), v.null()) }),
+  returns: v.union(
+    v.object({ ok: v.literal(true), pictureUrl: v.union(v.string(), v.null()) }),
+    v.object({ ok: v.literal(false), reason: v.union(v.literal("TOO_LARGE"), v.literal("INVALID_TYPE")) })
+  ),
   handler: async (ctx, args) => {
     const cv = await requireOwnedCv(ctx, args.cvId)
-    if (cv.pictureId && cv.pictureId !== args.storageId) {
+
+    const file = await ctx.db.system.get("_storage", args.storageId)
+    if (file === null) {
+      throw new ConvexError({ code: "NOT_FOUND", message: "File not found" })
+    }
+
+    if (cv.pictureId === args.storageId) {
+      return { ok: true as const, pictureUrl: await ctx.storage.getUrl(args.storageId) }
+    }
+
+    const claimedBy = await ctx.db
+      .query("cvs")
+      .withIndex("by_picture", (q) => q.eq("pictureId", args.storageId))
+      .first()
+    if (claimedBy !== null) {
+      throw new ConvexError({ code: "CONFLICT", message: "File is already in use" })
+    }
+
+    if (file.size > MAX_PICTURE_BYTES) {
+      await ctx.storage.delete(args.storageId)
+      return { ok: false as const, reason: "TOO_LARGE" as const }
+    }
+    if (!isAcceptedPictureType(file.contentType)) {
+      await ctx.storage.delete(args.storageId)
+      return { ok: false as const, reason: "INVALID_TYPE" as const }
+    }
+
+    if (cv.pictureId) {
       await ctx.storage.delete(cv.pictureId)
     }
     await ctx.db.patch("cvs", args.cvId, { pictureId: args.storageId, updatedAt: Date.now() })
-    return { pictureUrl: await ctx.storage.getUrl(args.storageId) }
+    return { ok: true as const, pictureUrl: await ctx.storage.getUrl(args.storageId) }
   },
 })

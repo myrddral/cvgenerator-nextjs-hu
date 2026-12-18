@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils"
 import { useCvId } from "@/hooks/use-cv-id"
 import { api } from "@/convex/_generated/api"
 import type { Id } from "@/convex/_generated/dataModel"
+import { MAX_PICTURE_SIZE_MB } from "@/convex/lib/imageLimits"
 import { useMutation } from "convex/react"
 import Image from "next/image"
 import { useTranslations } from "next-intl"
@@ -120,7 +121,20 @@ const InputImageFile = forwardRef<HTMLInputElement, InputImageFileProps>(
         const uploadResponse = await fetch(uploadUrl, { method: "POST", body: parsedImage.data })
         if (!uploadResponse.ok) throw new Error(`Upload failed with status ${uploadResponse.status}`)
         const { storageId } = (await uploadResponse.json()) as { storageId: Id<"_storage"> }
-        const { pictureUrl: resolvedUrl } = await setPicture({ cvId: cvId as Id<"cvs">, storageId })
+        const result = await setPicture({ cvId: cvId as Id<"cvs">, storageId })
+        if (!result.ok) {
+          const name = props.name
+          if (!name) throw new Error("InputFile: name prop is missing")
+          setError(name, {
+            type: "manual",
+            message:
+              result.reason === "TOO_LARGE"
+                ? t("validation.image.maxSize", { size: MAX_PICTURE_SIZE_MB })
+                : t("validation.image.type"),
+          })
+          return
+        }
+        const resolvedUrl = result.pictureUrl
 
         setPictureUrl(resolvedUrl ?? undefined)
         props.onChange?.({ ...e, target: { ...e.target, value: resolvedUrl ?? "" } })
@@ -150,7 +164,12 @@ const InputImageFile = forwardRef<HTMLInputElement, InputImageFileProps>(
           value={""}
           onChange={(e) => void handleChange(e)}
         />
-        <UploadCard src={pictureUrl} onClick={handleClick} isLoading={isLoading} alt={t("pictureUploadAlt")} />
+        <UploadCard
+          src={pictureUrl}
+          onClick={handleClick}
+          isLoading={isLoading}
+          alt={t("pictureUploadAlt")}
+        />
       </>
     )
   }

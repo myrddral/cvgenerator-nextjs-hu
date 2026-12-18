@@ -1,3 +1,4 @@
+import "server-only"
 import { setupConvexAuthServer } from "@convex-dev/auth/ssr"
 import { api } from "@/convex/_generated/api"
 

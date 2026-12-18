@@ -8,11 +8,7 @@ import { useRouter } from "@/i18n/navigation"
 import { useCvId } from "@/hooks/use-cv-id"
 import { useCvDataStoreApi } from "@/providers/cv-data-store-provider"
 import type { Id } from "@/convex/_generated/dataModel"
-import {
-  deserializePersonal,
-  deserializeExperienceList,
-  deserializeEducationList,
-} from "@/lib/cv-sync"
+import { deserializePersonal, deserializeExperienceList, deserializeEducationList } from "@/lib/cv-sync"
 
 export function CvSyncBoundary({ children }: PropsWithChildren) {
   const router = useRouter()

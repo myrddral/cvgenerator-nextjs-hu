@@ -6,6 +6,8 @@ import type { PropsWithChildren } from "react"
 import { NextIntlClientProvider } from "next-intl"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import { notFound } from "next/navigation"
+import { headers } from "next/headers"
+import { NONCE_HEADER } from "@/lib/csp"
 import Footer from "@/components/footer"
 import Navbar from "@/components/navbar"
 import { ConvexAuthNextjsServerProvider } from "@/lib/convex-auth"
@@ -85,6 +87,8 @@ export default async function RootLayout({
   }
 
   setRequestLocale(locale)
+  // Set by proxy.ts; next-themes injects an inline script that needs it under the CSP.
+  const nonce = (await headers()).get(NONCE_HEADER) ?? undefined
 
   return (
     <html lang={locale} suppressHydrationWarning>
@@ -102,6 +106,7 @@ export default async function RootLayout({
               storageKey="theme"
               // enableSystem
               disableTransitionOnChange
+              nonce={nonce}
             >
               <CvDataStoreProvider>
                 <Navbar />
