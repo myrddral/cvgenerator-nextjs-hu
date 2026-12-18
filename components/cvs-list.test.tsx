@@ -1,6 +1,6 @@
 import { describe, expect, test, mock } from "bun:test"
 import userEvent from "@testing-library/user-event"
-import { render, screen } from "../../../test-utils"
+import { render, screen } from "../test-utils"
 
 const list = [
   {
@@ -24,11 +24,11 @@ void mock.module("@/convex/_generated/api", () => ({
   api: { cvs: { list: "list", create: "create", remove: "remove" } },
 }))
 
-import CvsPage from "./page"
+import { CvsList } from "./cvs-list"
 
-describe("CvsPage", () => {
+describe("CvsList", () => {
   test("lists saved cvs and starts a new one", async () => {
-    render(<CvsPage />)
+    render(<CvsList />)
 
     expect(screen.getByText("Frontend Resume")).toBeTruthy()
 
