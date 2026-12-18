@@ -8,5 +8,5 @@
   "semi": false,
   "tabWidth": 2,
   "sortPackageJson": false,
-  "ignorePatterns": []
+  "ignorePatterns": ["convex/_generated/**", ".agents/**", ".claude/**", "docs/superpowers/**", "coverage/**"]
 }
