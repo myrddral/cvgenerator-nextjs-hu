@@ -49,6 +49,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-hook-form": "7.93.0",
+    "server-only": "0.0.1",
     "sharp": "0.35.6",
     "tailwindcss-animate": "1.0.7",
     "zod": "4.6.7",

@@ -17,12 +17,8 @@ import FormGenerator from "@/form-generator/form-generator"
 import type { getSectionSchemas } from "@/form-generator/validation-schemas"
 import { useFormNavigation } from "@/hooks/use-form-navigation"
 import { useCvId } from "@/hooks/use-cv-id"
-import {
-  getSectionMutationRef,
-  serializePersonal,
-  serializeExperienceList,
-  serializeEducationList,
-} from "@/lib/cv-sync"
+import { getSectionMutationRef, serializeForSection, type SaveSection } from "@/lib/cv-sync"
+import type { Id } from "@/convex/_generated/dataModel"
 import { defaultInitState } from "@/lib/stores/cv-data-initstate"
 import { useMutation } from "convex/react"
 import { PlusIcon } from "@radix-ui/react-icons"
@@ -37,19 +33,13 @@ type SectionSchemas = ReturnType<typeof getSectionSchemas>
 
 export interface FormStepWrapperProps extends SectionProps {}
 
-function serializeForSection(sectionName: SectionName, value: unknown) {
-  if (sectionName === "personal") return serializePersonal(value as CvDataState["personal"])
-  if (sectionName === "experience") return serializeExperienceList(value as Employment[])
-  if (sectionName === "education") return serializeEducationList(value as School[])
-  return value
-}
-
 export function SectionWrapper({ ...sectionProps }: FormStepWrapperProps) {
   const { title, sub, sectionName, isMultiEntry } = sectionProps
   const t = useTranslations("CreateFlow.actions")
   const { handleForwardStep, handleBackStep } = useFormNavigation(sectionName)
   const cvId = useCvId()
-  const saveSection = useMutation(getSectionMutationRef(sectionName))
+  // `sectionName` is the full SectionName union, so TS sees a union of mutations; the runtime ref/payload pair always matches.
+  const saveSection = useMutation(getSectionMutationRef(sectionName)) as unknown as SaveSection
   const { setSectionData, removeFromList, markSectionAsCompleted } = useCvDataStore((state) => state)
   const storeApi = useCvDataStoreApi()
   const sectionData = useCvDataStore((state) => state)[sectionName]
@@ -70,7 +60,7 @@ export function SectionWrapper({ ...sectionProps }: FormStepWrapperProps) {
   function persistSection() {
     if (!cvId) return
     const value = storeApi.getState()[sectionName]
-    void saveSection({ cvId, data: serializeForSection(sectionName, value) })
+    void saveSection({ cvId: cvId as Id<"cvs">, data: serializeForSection(sectionName, value) })
   }
 
   function onSubmit(data: Omit<CvDataState[SectionName], "email">) {

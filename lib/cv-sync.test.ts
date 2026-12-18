@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test"
+import { getFunctionName } from "convex/server"
+import type { SectionName } from "@/lib/stores/cv-data-store.types"
 import {
+  getSectionMutationRef,
+  serializeForSection,
   toEpoch,
   fromEpoch,
   serializePersonal,
@@ -108,5 +112,33 @@ describe("serializeExperienceList / deserializeExperienceList", () => {
 
   test("deserializes undefined as an empty list", () => {
     expect(deserializeExperienceList(undefined)).toEqual([])
+  })
+})
+
+describe("getSectionMutationRef", () => {
+  const sections: SectionName[] = [
+    "personal",
+    "links",
+    "skills",
+    "experience",
+    "education",
+    "languages",
+    "interests",
+  ]
+
+  test.each(sections)("maps %s to its cvs:set<Section> mutation", (section) => {
+    const expected = `cvs:set${section.charAt(0).toUpperCase()}${section.slice(1)}`
+    expect(getFunctionName(getSectionMutationRef(section))).toBe(expected)
+  })
+})
+
+describe("serializeForSection", () => {
+  test("converts experience Date fields to epoch numbers", () => {
+    const startDate = new Date("2015-01-01T00:00:00.000Z")
+    const endDate = new Date("2019-01-01T00:00:00.000Z")
+    const result = serializeForSection("experience", [
+      { jobTitle: "Engineer", employer: "Acme", description: "x", startDate, endDate, location: "Remote" },
+    ])
+    expect(result[0]).toMatchObject({ startDate: startDate.getTime(), endDate: endDate.getTime() })
   })
 })
