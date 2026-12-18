@@ -1,5 +1,5 @@
 "use client"
-import { useMutation, useQuery } from "convex/react"
+import { type Preloaded, useMutation, usePreloadedQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import { useTranslations } from "next-intl"
 import { useRouter } from "@/i18n/navigation"
@@ -16,10 +16,15 @@ function isCvComplete(completedSections: string[]): boolean {
   return routeParams.every((section) => completedSections.includes(section))
 }
 
-export function CvsList() {
+export interface CvsListProps {
+  /** `api.cvs.list` preloaded on the server, so the list renders on first paint. */
+  preloadedCvs: Preloaded<typeof api.cvs.list>
+}
+
+export function CvsList({ preloadedCvs }: CvsListProps) {
   const t = useTranslations("CvsPage")
   const router = useRouter()
-  const cvs = useQuery(api.cvs.list, {})
+  const cvs = usePreloadedQuery(preloadedCvs)
   const createCv = useMutation(api.cvs.create)
   const removeCv = useMutation(api.cvs.remove)
 
@@ -35,10 +40,10 @@ export function CvsList() {
         <Button onClick={() => void handleNewCv()}>{t("newCv")}</Button>
       </div>
 
-      {cvs?.length === 0 ? <p className="text-muted-foreground">{t("empty")}</p> : null}
+      {cvs.length === 0 ? <p className="text-muted-foreground">{t("empty")}</p> : null}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {cvs?.map((cv) => (
+        {cvs.map((cv) => (
           <Card key={cv._id} className="p-4">
             <CardHeader className="flex-row items-center gap-4 p-0">
               <div className="relative h-16 w-16 shrink-0 overflow-clip rounded-md">

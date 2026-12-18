@@ -17,7 +17,7 @@ const push = mock()
 
 void mock.module("@/i18n/navigation", () => ({ useRouter: () => ({ push }) }))
 void mock.module("convex/react", () => ({
-  useQuery: () => list,
+  usePreloadedQuery: () => list,
   useMutation: (ref: unknown) => (ref === "create" ? createMutation : removeMutation),
 }))
 void mock.module("@/convex/_generated/api", () => ({
@@ -28,7 +28,7 @@ import { CvsList } from "./cvs-list"
 
 describe("CvsList", () => {
   test("lists saved cvs and starts a new one", async () => {
-    render(<CvsList />)
+    render(<CvsList preloadedCvs={{} as never} />)
 
     expect(screen.getByText("Frontend Resume")).toBeTruthy()
 
