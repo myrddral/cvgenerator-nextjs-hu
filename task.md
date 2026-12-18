@@ -18,25 +18,25 @@ Source: boundary review (2026-12-18), plan verified against code same day. Statu
 
 ## Phase 2: Typing and server-only guards
 
-- [ ] 6. `bun add server-only`; `import "server-only"` in `lib/server-auth.ts` and `lib/convex-auth.ts` (importers: proxy, layout, app/auth routes; no tests import them)
-- [ ] 7. Type `getSectionMutationRef` per section (mapped type over `SectionName` → exact `typeof api.cvs.setX`); type `serializeForSection` (`components/section-wrapper.tsx:40`) to return `FunctionArgs<...>["data"]`; remove `any`
-- [ ] 8. Remove unused `isAuthenticatedNextjs`; keep `convexAuthNextjsAccessToken` (used in step 12)
+- [x] 6. `bun add server-only`; `import "server-only"` in `lib/server-auth.ts` and `lib/convex-auth.ts` (importers: proxy, layout, app/auth routes; no tests import them)
+- [x] 7. Type `getSectionMutationRef` per section (mapped type over `SectionName` → exact `typeof api.cvs.setX`); type `serializeForSection` (`components/section-wrapper.tsx:40`) to return `FunctionArgs<...>["data"]`; remove `any`
+- [x] 8. Remove unused `isAuthenticatedNextjs`; keep `convexAuthNextjsAccessToken` (used in step 12)
 
 ## Phase 3: Client/server split
 
-- [ ] 9. `cvs/page.tsx` -> server page + `components/cvs-list.tsx`; move `cvs/page.test.tsx` -> `components/cvs-list.test.tsx`
-- [ ] 10. `show/page.tsx` -> server page + `components/show-pdf.tsx`; `useLocale()` replaces `params` Promise + `useEffect` (fixes `"hu"` first render)
-- [ ] 11. Add `show` to `PROTECTED_PATTERN` + extend `protected-routes.test.ts` (safe: `create` is already protected, so anonymous users never have CV data)
+- [x] 9. `cvs/page.tsx` -> server page + `components/cvs-list.tsx`; move `cvs/page.test.tsx` -> `components/cvs-list.test.tsx`
+- [x] 10. `show/page.tsx` -> server page + `components/show-pdf.tsx`; `useLocale()` replaces `params` Promise + `useEffect` (fixes `"hu"` first render)
+- [x] 11. Add `show` to `PROTECTED_PATTERN` + extend `protected-routes.test.ts` (safe: `create` is already protected, so anonymous users never have CV data)
 
 ## Phase 4: Data flow and rendering
 
-- [ ] 12. `/cvs`: `preloadQuery(api.cvs.list, {}, { token: await convexAuthNextjsAccessToken() })` + `usePreloadedQuery` in `cvs-list.tsx`; skip `CvSyncBoundary` unless trivial
-- [ ] 13. Keep `ConvexAuthNextjsServerProvider` at root (Navbar's `AuthNavItem` needs Convex auth on every page, and nonce CSP makes every page dynamic anyway). Record `next build` route markers once for reference; no split
-- [ ] 14. Sign-out (`components/auth/auth-nav-item.tsx`): after `signOut()`, `store.resetStore()` then `store.persist.clearStorage()` (reset re-persists defaults, so clear after), then navigate; test
+- [x] 12. `/cvs`: `preloadQuery(api.cvs.list, {}, { token: await convexAuthNextjsAccessToken() })` + `usePreloadedQuery` in `cvs-list.tsx`; skip `CvSyncBoundary` unless trivial
+- [x] 13. Keep `ConvexAuthNextjsServerProvider` at root (Navbar's `AuthNavItem` needs Convex auth on every page, and nonce CSP makes every page dynamic anyway). Record `next build` route markers once for reference; no split
+- [x] 14. Sign-out (`components/auth/auth-nav-item.tsx`): after `signOut()`, `store.resetStore()` then `store.persist.clearStorage()` (reset re-persists defaults, so clear after), then navigate; test
 
 ## Phase 5: Headers
 
-- [ ] 15. Nonce CSP in `proxy.ts` per `node_modules/next/dist/docs/app/guides/content-security-policy.md`, composed with `convexAuthNextjsProxy` + intl response:
+- [x] 15. Nonce CSP in `proxy.ts` per `node_modules/next/dist/docs/app/guides/content-security-policy.md`, composed with `convexAuthNextjsProxy` + intl response:
   - `script-src 'self' 'nonce-…' 'strict-dynamic'` (+ `'unsafe-eval'` in dev)
   - `style-src 'self' 'unsafe-inline'` (Radix/react inline styles)
   - `connect-src 'self' https://*.convex.cloud wss://*.convex.cloud` (react-pdf fetches picture URL)
@@ -47,8 +47,8 @@ Source: boundary review (2026-12-18), plan verified against code same day. Statu
 
 ## Verification (finish line)
 
-- [ ] `bun run typecheck`, `lint`, `format:check`, `test`, `test:convex`, `next build` all pass
-- [ ] Manual: sign in, create CV, upload picture, view PDF, sign out, sign in as other user, no previous data shown
+- [x] `bun run typecheck`, `lint`, `format:check`, `test`, `test:convex`, `next build` all pass
+- [ ] Manual (automated headless run passed 2026-12-18 on local prod build: sign-up, SSR /cvs, upload, PDF blob with picture, sign-out clears store, user B sees nothing; no CSP violations. Remaining: visual PDF viewer in headed Chrome/Safari on the Vercel preview): sign in, create CV, upload picture, view PDF, sign out, sign in as other user, no previous data shown
 
 ## Execution notes
 
