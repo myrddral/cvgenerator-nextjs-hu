@@ -6,6 +6,7 @@ import { registerUsername } from "@convex-dev/auth/components/username/test"
 import { expect, test } from "vitest"
 import { api } from "./_generated/api"
 import schema from "./schema"
+import { MAX_PICTURE_BYTES } from "./lib/imageLimits"
 
 const modules = import.meta.glob("./**/*.ts")
 
@@ -135,10 +136,90 @@ test("setPicture stores the file id and resolves a url", async () => {
   )
 
   const result = await asUser.mutation(api.cvs.setPicture, { cvId, storageId })
+  if (!result.ok) throw new Error(`unexpected rejection: ${result.reason}`)
   expect(result.pictureUrl).not.toBeNull()
 
   const cv = await asUser.query(api.cvs.get, { cvId })
   expect(cv?.pictureUrl).toEqual(result.pictureUrl)
+})
+
+test("setPicture refuses a file another user's CV references and keeps the file", async () => {
+  const t = setup()
+  const { asUser: asOwner } = await signedInUser(t)
+  const { asUser: asOther } = await signedInUser(t)
+  const ownerCv = await asOwner.mutation(api.cvs.create, {})
+  const otherCv = await asOther.mutation(api.cvs.create, {})
+
+  const storageId = await t.run((ctx) => ctx.storage.store(new Blob(["mine"], { type: "image/png" })))
+  await asOwner.mutation(api.cvs.setPicture, { cvId: ownerCv, storageId })
+
+  await expect(asOther.mutation(api.cvs.setPicture, { cvId: otherCv, storageId })).rejects.toThrow(
+    /already in use/
+  )
+  await asOther.mutation(api.cvs.remove, { cvId: otherCv })
+
+  expect(await t.run((ctx) => ctx.storage.getUrl(storageId))).not.toBeNull()
+  const ownerView = await asOwner.query(api.cvs.get, { cvId: ownerCv })
+  expect(ownerView.pictureUrl).not.toBeNull()
+})
+
+test("setPicture refuses reusing one file on two of the caller's own CVs", async () => {
+  const t = setup()
+  const { asUser } = await signedInUser(t)
+  const firstCv = await asUser.mutation(api.cvs.create, {})
+  const secondCv = await asUser.mutation(api.cvs.create, {})
+
+  const storageId = await t.run((ctx) => ctx.storage.store(new Blob(["pic"], { type: "image/png" })))
+  await asUser.mutation(api.cvs.setPicture, { cvId: firstCv, storageId })
+
+  await expect(asUser.mutation(api.cvs.setPicture, { cvId: secondCv, storageId })).rejects.toThrow(
+    /already in use/
+  )
+})
+
+test("setPicture is idempotent for the file the CV already has", async () => {
+  const t = setup()
+  const { asUser } = await signedInUser(t)
+  const cvId = await asUser.mutation(api.cvs.create, {})
+
+  const storageId = await t.run((ctx) => ctx.storage.store(new Blob(["pic"], { type: "image/png" })))
+  await asUser.mutation(api.cvs.setPicture, { cvId, storageId })
+  const again = await asUser.mutation(api.cvs.setPicture, { cvId, storageId })
+
+  expect(again.ok).toBe(true)
+  expect(await t.run((ctx) => ctx.storage.getUrl(storageId))).not.toBeNull()
+})
+
+test("setPicture rejects and deletes an oversized file, keeping the current picture", async () => {
+  const t = setup()
+  const { asUser } = await signedInUser(t)
+  const cvId = await asUser.mutation(api.cvs.create, {})
+
+  const currentId = await t.run((ctx) => ctx.storage.store(new Blob(["ok"], { type: "image/png" })))
+  await asUser.mutation(api.cvs.setPicture, { cvId, storageId: currentId })
+
+  const bigId = await t.run((ctx) =>
+    ctx.storage.store(new Blob([new Uint8Array(MAX_PICTURE_BYTES + 1)], { type: "image/png" }))
+  )
+  const result = await asUser.mutation(api.cvs.setPicture, { cvId, storageId: bigId })
+
+  expect(result).toEqual({ ok: false, reason: "TOO_LARGE" })
+  expect(await t.run((ctx) => ctx.storage.getUrl(bigId))).toBeNull()
+  expect(await t.run((ctx) => ctx.storage.getUrl(currentId))).not.toBeNull()
+})
+
+test("setPicture rejects and deletes a file with a disallowed content type", async () => {
+  const t = setup()
+  const { asUser } = await signedInUser(t)
+  const cvId = await asUser.mutation(api.cvs.create, {})
+
+  const webpId = await t.run((ctx) => ctx.storage.store(new Blob(["webp"], { type: "image/webp" })))
+  const result = await asUser.mutation(api.cvs.setPicture, { cvId, storageId: webpId })
+
+  expect(result).toEqual({ ok: false, reason: "INVALID_TYPE" })
+  expect(await t.run((ctx) => ctx.storage.getUrl(webpId))).toBeNull()
+  const cv = await asUser.query(api.cvs.get, { cvId })
+  expect(cv.pictureUrl).toBeNull()
 })
 
 test("setPicture deletes the previous file when replaced", async () => {

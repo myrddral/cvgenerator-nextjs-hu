@@ -1,11 +1,8 @@
 import { z } from "zod"
 import type { SectionName } from "@/lib/stores/cv-data-store.types"
+import { MAX_PICTURE_BYTES, MAX_PICTURE_SIZE_MB, isAcceptedPictureType } from "@/convex/lib/imageLimits"
 
 type Translate = (key: string, values?: Record<string, string | number>) => string
-
-const MAX_FILE_SIZE_IN_MB = 5
-const MAX_FILE_SIZE = MAX_FILE_SIZE_IN_MB * 1000000
-const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png"]
 
 export function getEmailSchema(t: Translate) {
   return z.object({
@@ -20,10 +17,10 @@ export function getEmailSchema(t: Translate) {
 export function getImageSchema(t: Translate) {
   return z
     .instanceof(File)
-    .refine((file) => ACCEPTED_IMAGE_TYPES.includes(file.type), t("validation.image.type"))
+    .refine((file) => isAcceptedPictureType(file.type), t("validation.image.type"))
     .refine(
-      (file) => file.size <= MAX_FILE_SIZE,
-      t("validation.image.maxSize", { size: MAX_FILE_SIZE_IN_MB })
+      (file) => file.size <= MAX_PICTURE_BYTES,
+      t("validation.image.maxSize", { size: MAX_PICTURE_SIZE_MB })
     )
 }
 
