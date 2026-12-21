@@ -4,3 +4,5 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # Security updates only; 0 disables version update PRs
+    open-pull-requests-limit: 0
