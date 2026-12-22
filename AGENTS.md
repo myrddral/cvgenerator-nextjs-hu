@@ -30,14 +30,15 @@ work.
 - **Continuous Work**: Keep working on the task without pausing to report minor status updates. Only stop if:
   1. A command/test fails for an unexplainable reason that requires human intervention.
   2. An action would be destructive (e.g., deleting untracked databases or external resources).
-- **Finish Line Standard**: A task is only complete when all parts of the initial goal are fulfilled, all legacy/deprecated code is removed, and all test suites pass.
+  3. A skill requires approval before building (e.g., the `brainstorming` design approval gate, small changes included).
+- **Finish Line Standard**: A task is only complete when all parts of the initial goal are fulfilled, all legacy/deprecated code replaced by the task is removed, and all test suites pass.
 - **Mid-Run Follow-ups**: Read any user follow-up messages appended during a run at the next available step without aborting or restarting the active workflow.
 
 ## Prompting & Communication Standards
 
 - **Direct Output**: Eliminate filler preambles ("I will now...", "Thinking carefully..."). State actions and results directly.
 - **Explicit Negative Constraints**: When designing UI or architecture, strictly avoid unrequested defaults (e.g., ban monospace labels, numbered sections, or pill-shaped buttons).
-- **Run Summary Structure**: End every completed run with exactly three distinct headings:
+- **Run Summary Structure**: End every completed run that changed files with exactly three distinct headings (answer simple questions directly):
   - `### Blocked on Me` (Action items or decisions required from the user up front)
   - `### Changed` (Concise summary of code, files, or configurations modified)
   - `### Found` (Key insights, bug root causes, or architectural discoveries)
@@ -49,11 +50,11 @@ work.
 
 ## Sub-Agent Delegation Rules
 
-Parent is Opus 5.5. Route workers by task shape, not file count. Do not spawn a worker for a grep, a few file reads, or sequential edits that share state.
+These rules assume an Opus parent. Route workers by task shape, not file count. Do not spawn a worker for a grep, a few file reads, or sequential edits that share state.
 
-- **Keep on Opus**: architecture, databases/Convex/Prisma/auth/CSP, cross-cutting types, merges with conflicting edits, and any step that needs this conversation’s full context or the user is asking for a code review.
-- **Haiku 5.5**: parallel, closed-contract work — search, classify, extract, summarize, map files/routes, or mechanical per-file edits with an exact spec. Fast and cheap; weak at open-ended agentic coding, judgment, and instruction following unless the prompt is tight. Keep each worker prompt well under 100k tokens (pricing jumps above that), don't rely on compaction. Ban long-horizon coding and “figure out the design.”
-- **Sonnet 5.5**: well-scoped implementation slices with a written spec (goal, files in/out, constraints, done checks). Strong everyday coding and tool use; close to Opus on bounded tasks, weaker on long-horizon judgment. Prompt it to finish the spec only — no extra tests/docs/refactors, no nested reviewer agents.
+- **Keep on Opus**: architecture, databases/Convex/auth/CSP, cross-cutting types, merges with conflicting edits, and any step that needs this conversation’s full context or the user is asking for a code review.
+- **Haiku**: parallel, closed-contract work — search, classify, extract, summarize, map files/routes, or mechanical per-file edits with an exact spec. Fast and cheap; weak at open-ended agentic coding, judgment, and instruction following unless the prompt is tight. Keep each worker prompt well under 100k tokens (pricing jumps above that), don't rely on compaction. Ban long-horizon coding and “figure out the design.”
+- **Sonnet**: well-scoped implementation slices with a written spec (goal, files in/out, constraints, done checks). Strong everyday coding and tool use; close to Opus on bounded tasks, weaker on long-horizon judgment. Prompt it to finish the spec only — no extra tests/docs/refactors, no nested reviewer agents.
 - **Dispatch**: one worker per independent workstream, in parallel. Pass isolated context, output format, evidence required, and stop conditions. Do not dump the parent transcript.
 - **Verify before apply**: treat worker output as claims. Check paths, diffs, and commands against the repo; apply cross-cutting edits yourself.
 
@@ -61,7 +62,7 @@ Parent is Opus 5.5. Route workers by task shape, not file count. Do not spawn a 
 
 - Use Bun as package manager. Refer to package.json for scripts, readily available tools, etc.
 - The project uses oxfmt and oxlint instead of prettier and eslint for code formatting and linting.
-- Centralize reusable API types shared by server and client, define props types as interfaces above layouts, pages, and components, and audit existing types for duplicates and redundancies to improve cohesion and clarity.
+- Centralize reusable API types shared by server and client, define props types as interfaces above layouts, pages, and components, and when you touch a type, check for duplicates and redundancies to improve cohesion and clarity.
 - Middleware file is named `proxy.ts` (not the conventional `middleware.ts`)
 
 ## Plan Mode
